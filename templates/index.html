@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
+<thead>
+  <tr class="border-b">
+    <th class="py-2">Date</th>
+    <th class="py-2">Product</th>
+    <th class="py-2">Amount</th>
+  </tr>
+</thead>
 </head>
 <body class="bg-gray-100 font-sans">
 
@@ -74,6 +81,14 @@
 
     </main>
   </div>
-
+<tbody>
+  {% for row in sales %}
+  <tr class="border-b">
+    <td class="py-2">{{ row[1] }}</td>
+    <td class="py-2">{{ row[2] }}</td>
+    <td class="py-2">₹ {{ row[3] }}</td>
+  </tr>
+  {% endfor %}
+</tbody>
 </body>
 </html>

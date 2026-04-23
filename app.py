@@ -2,10 +2,32 @@ from flask import Flask, render_template
 from flask import request
 import requests
 app = Flask(__name__)
-
+from dotenv import load_dotenv
+import os       
+# Load environment variables from .env file
+load_dotenv()   
+DATABASE_URL = os.getenv("DATABASE_URL")
 @app.route("/")
 def home():
-    return render_template("index.html")
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    # fetch all sales
+    cur.execute("SELECT * FROM sales_product ORDER BY order_date DESC;")
+    sales = cur.fetchall()
+
+    # total revenue
+    cur.execute("SELECT SUM(sales_amount) FROM sales_product;")
+    revenue = cur.fetchone()[0]
+
+    # total orders
+    cur.execute("SELECT COUNT(*) FROM sales_product;")
+    orders = cur.fetchone()[0]
+
+    cur.close()
+    conn.close()
+
+    return render_template("index.html", sales=sales, revenue=revenue, orders=orders)
 
 
 @app.route("/convert", methods=["POST"])
