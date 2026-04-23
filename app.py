@@ -9,26 +9,26 @@ load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 @app.route("/")
 def home():
-    conn = get_db_connection()
-    cur = conn.cursor()
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
 
-    # fetch all sales
-    cur.execute("SELECT * FROM sales_product ORDER BY order_date DESC;")
-    sales = cur.fetchall()
+        cur.execute("SELECT * FROM sales_product ORDER BY order_date DESC;")
+        sales = cur.fetchall()
 
-    # total revenue
-    cur.execute("SELECT SUM(sales_amount) FROM sales_product;")
-    revenue = cur.fetchone()[0]
+        cur.execute("SELECT SUM(sales_amount) FROM sales_product;")
+        revenue = cur.fetchone()[0] or 0
 
-    # total orders
-    cur.execute("SELECT COUNT(*) FROM sales_product;")
-    orders = cur.fetchone()[0]
+        cur.execute("SELECT COUNT(*) FROM sales_product;")
+        orders = cur.fetchone()[0]
 
-    cur.close()
-    conn.close()
+        cur.close()
+        conn.close()
 
-    return render_template("index.html", sales=sales, revenue=revenue, orders=orders)
+        return render_template("index.html", sales=sales, revenue=revenue, orders=orders)
 
+    except Exception as e:
+        return f"Error: {e}"
 
 @app.route("/convert", methods=["POST"])
 def convert():
